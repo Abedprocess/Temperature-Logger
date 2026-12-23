@@ -1,2 +1,2 @@
-# Cyclops-Temperature-Logger
+# Temperature-Logger
 Android Temperature Logger
