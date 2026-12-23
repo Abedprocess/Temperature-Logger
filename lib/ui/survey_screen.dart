@@ -33,8 +33,10 @@ class _SurveyScreenState extends State<SurveyScreen> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         s,
-        s.ble.state, s.ble.devices,
-        s.spp.state, s.spp.devices,
+        s.ble.state,
+        s.ble.devices,
+        s.spp.state,
+        s.spp.devices,
         s.sim.state,
       ]),
       builder: (context, _) {
@@ -48,8 +50,14 @@ class _SurveyScreenState extends State<SurveyScreen> {
             const SizedBox(height: 8),
             SegmentedButton<bool>(
               segments: const [
-                ButtonSegment(value: false, label: Text('اسکین کامل'), icon: Icon(Icons.view_list)),
-                ButtonSegment(value: true, label: Text('اسکین سریع'), icon: Icon(Icons.bolt)),
+                ButtonSegment(
+                    value: false,
+                    label: Text('اسکین کامل'),
+                    icon: Icon(Icons.view_list)),
+                ButtonSegment(
+                    value: true,
+                    label: Text('اسکین سریع'),
+                    icon: Icon(Icons.bolt)),
               ],
               selected: {quick},
               onSelectionChanged: (v) => s.setQuick(v.first),
@@ -70,7 +78,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
   // ---- device connection ------------------------------------------------------
 
   String? _lastId(AppState s) =>
-    s.useClassic ? s.spp.lastDeviceId.value : s.ble.lastDeviceId.value;
+      s.useClassic ? s.spp.lastDeviceId.value : s.ble.lastDeviceId.value;
 
   VoidCallback _reconnect(AppState s) =>
       s.useClassic ? s.spp.autoConnectLast : s.ble.autoConnectLast;
@@ -82,7 +90,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
       child: ExpansionTile(
         key: ValueKey('conn-${s.useSim}-${s.useClassic}-$connected'),
         initiallyExpanded: !connected,
-        leading: Icon(connected ? Icons.bluetooth_connected : Icons.bluetooth_disabled),
+        leading: Icon(
+            connected ? Icons.bluetooth_connected : Icons.bluetooth_disabled),
         title: Text(connected ? 'دستگاه متصل است' : 'دستگاه: ${state.name}'),
         childrenPadding: const EdgeInsets.all(12),
         children: [
@@ -96,29 +105,33 @@ class _SurveyScreenState extends State<SurveyScreen> {
               FilledButton(
                 onPressed: () => connected
                     ? s.sim.disconnect()
-                    : s.sim.connect(const FoundDevice(name: 'Simulator', id: 'SIM')),
+                    : s.sim.connect(
+                        const FoundDevice(name: 'Simulator', id: 'SIM')),
                 child: Text(connected ? 'Disconnect' : 'Connect'),
               ),
             ])
-            else ...[
-              Wrap(spacing: 8, children: [
-                FilledButton(
-                  onPressed: state == ConnState.scanning ? null : s.source.startScan,
-                  child: const Text('جست‌وجو'),
+          else ...[
+            Wrap(spacing: 8, children: [
+              FilledButton(
+                onPressed:
+                    state == ConnState.scanning ? null : s.source.startScan,
+                child: const Text('جست‌وجو'),
+              ),
+              OutlinedButton(
+                  onPressed: s.source.disconnect,
+                  child: const Text('قطع اتصال')),
+              if (_lastId(s) != null)
+                OutlinedButton(
+                  onPressed: _reconnect(s),
+                  child: const Text('اتصال مجدد به آخرین دستگاه'),
                 ),
-                OutlinedButton(onPressed: s.source.disconnect, child: const Text('قطع اتصال')),
-                if (_lastId(s) != null)
-                  OutlinedButton(
-                    onPressed: _reconnect(s),
-                    child: const Text('اتصال مجدد به آخرین دستگاه'),
-                  ),
-              ]),
-              for (final d in s.source.devices.value)
-                ListTile(
-                  title: Text(d.name),
-                  subtitle: Text(d.id),
-                  onTap: () => s.source.connect(d),
-                ),
+            ]),
+            for (final d in s.source.devices.value)
+              ListTile(
+                title: Text(d.name),
+                subtitle: Text(d.id),
+                onTap: () => s.source.connect(d),
+              ),
           ],
         ],
       ),
@@ -138,12 +151,15 @@ class _SurveyScreenState extends State<SurveyScreen> {
           child: Column(children: [
             Text('${cur.title}  ·  ${cur.quick ? 'اسکین سریع' : 'اسکین کامل'}'),
             const SizedBox(height: 4),
-            Text('Peep Hole ${cur.curDoor} / ${cur.maxDoor}', style: theme.textTheme.headlineMedium),
+            Text('Peep Hole ${cur.curDoor} / ${cur.maxDoor}',
+                style: theme.textTheme.headlineMedium),
             Text(
               cur.currentTube == 0 ? 'WALL' : 'TUBE ${cur.currentTube}',
-              style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.displaySmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
-            if (cur.currentTube != 0) const Text('(شماره‌گذاری Tube ها از راست به چپ است)'),
+            if (cur.currentTube != 0)
+              const Text('(شماره‌گذاری Tube ها از راست به چپ است)'),
             const SizedBox(height: 8),
             Text(
               s.live == null ? '— °C' : '${s.live!.toStringAsFixed(1)} °C',
@@ -152,42 +168,65 @@ class _SurveyScreenState extends State<SurveyScreen> {
             const SizedBox(height: 8),
             LinearProgressIndicator(value: sv.progress),
             const SizedBox(height: 4),
-            Text('${sv.readings.length} دمای ثبت‌شده · ${sv.progress * 100.0}%',
+            Text(
+              '${sv.readings.length} دمای ثبت‌شده · ${sv.progress * 100.0}%',
             ),
-
             if (last != null)
-              Text('آخرین Peep Hole: ${last.door} ${slotName(last.tube)} = ${last.tempC.toStringAsFixed(1)} °C',
+              Text(
+                'آخرین Peep Hole: ${last.door} ${slotName(last.tube)} = ${last.tempC.toStringAsFixed(1)} °C',
               ),
-            ]),
-            ),
-            ),
+          ]),
+        ),
+      ),
       if (cur.quick)
         Row(children: [
-          const Text('Quick scan tube (from right): '),
+          const Text(' Tube موردنظر (از راست): '),
           DropdownButton<int>(
             value: cur.quickTube,
-            items: [for (var i = 1; i <= 8; i++) DropdownMenuItem(value: i, child: Text('$i'))],
+            items: [
+              for (var i = 1; i <= 5; i++)
+                DropdownMenuItem(value: i, child: Text('$i'))
+            ],
             onChanged: (v) => sv.setQuickTube(v ?? 1),
           ),
           const Spacer(),
-          const Text('+ wall'),
+          const Text('+ Wall'),
           Switch(value: cur.quickWall, onChanged: sv.setQuickWall),
         ]),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        FilledButton.tonalIcon(onPressed: sv.undo, icon: const Icon(Icons.undo), label: const Text('Undo')),
-        FilledButton.tonalIcon(onPressed: sv.skip, icon: const Icon(Icons.skip_next), label: const Text('Skip')),
-        FilledButton.tonalIcon(onPressed: sv.nextDoor, icon: const Icon(Icons.door_front_door), label: const Text('Next door')),
+        FilledButton.tonalIcon(
+            onPressed: sv.undo,
+            icon: const Icon(Icons.undo),
+            label: const Text('لغو')),
+        FilledButton.tonalIcon(
+            onPressed: sv.skip,
+            icon: const Icon(Icons.skip_next),
+            label: const Text('رد کردن')),
+        FilledButton.tonalIcon(
+            onPressed: sv.nextDoor,
+            icon: const Icon(Icons.door_front_door),
+            label: const Text('بعدی')),
         if (!cur.quick)
-          FilledButton.tonalIcon(onPressed: sv.extraTube, icon: const Icon(Icons.add), label: const Text('Extra tube')),
-        FilledButton.tonalIcon(onPressed: () => _goToDoor(cur), icon: const Icon(Icons.pin_drop), label: const Text('Go to door')),
-        OutlinedButton.icon(onPressed: sv.finish, icon: const Icon(Icons.flag), label: const Text('Finish')),
+          FilledButton.tonalIcon(
+              onPressed: sv.extraTube,
+              icon: const Icon(Icons.add),
+              label: const Text('افزودن Tube')),
+        FilledButton.tonalIcon(
+            onPressed: () => _goToDoor(cur),
+            icon: const Icon(Icons.pin_drop),
+            label: const Text('برو به')),
+        OutlinedButton.icon(
+            onPressed: sv.finish,
+            icon: const Icon(Icons.flag),
+            label: const Text('پایان بازرسی')),
       ]),
       if (s.useSim) ...[
         const SizedBox(height: 12),
         FilledButton(
-          onPressed: s.sim.state.value == ConnState.connected ? s.sim.trigger : null,
-          child: const Text('Simulate trigger'),
+          onPressed:
+              s.sim.state.value == ConnState.connected ? s.sim.trigger : null,
+          child: const Text('ثبت دما'),
         ),
       ],
     ];
@@ -197,10 +236,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
     final n = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Go to door'),
+        title: const Text('برو به Peep Hole'),
         content: Wrap(spacing: 6, runSpacing: 6, children: [
           for (var d = 1; d <= cur.maxDoor; d++)
-            OutlinedButton(onPressed: () => Navigator.pop(ctx, d), child: Text('$d')),
+            OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, d), child: Text('$d')),
         ]),
       ),
     );
@@ -211,8 +251,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
         color: Theme.of(context).colorScheme.primaryContainer,
         child: ListTile(
           leading: const Icon(Icons.check_circle),
-          title: Text('${cur.title} finished'),
-          subtitle: const Text('Tap here to open the Data tab.'),
+          title: Text('${cur.title} تکمیل شد'),
+          subtitle: const Text('برای مشاهده داده‌ها کلیک کنید.'),
           trailing: const Icon(Icons.chevron_right),
           onTap: widget.onOpenData,
         ),
@@ -222,12 +262,15 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   Widget _row(String label, Widget child) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [SizedBox(width: 130, child: Text(label)), Expanded(child: child)]),
+        child: Row(children: [
+          SizedBox(width: 130, child: Text(label)),
+          Expanded(child: child)
+        ]),
       );
 
   List<Widget> _form(AppState s, bool quick) {
     return [
-      Text('New survey', style: Theme.of(context).textTheme.titleMedium),
+      Text('بازرسی جدید', style: Theme.of(context).textTheme.titleMedium),
       _row(
         'Reformer',
         SegmentedButton<int>(
@@ -252,11 +295,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
       ),
       if (quick) ...[
         _row(
-          'Doors',
+          'Peep Hole',
           SegmentedButton<bool>(
             segments: const [
-              ButtonSegment(value: false, label: Text('Full')),
-              ButtonSegment(value: true, label: Text('Alternate')),
+              ButtonSegment(value: false, label: Text('کامل')),
+              ButtonSegment(value: true, label: Text('یکی در میان')),
             ],
             selected: {alternate},
             onSelectionChanged: (v) => setState(() => alternate = v.first),
@@ -264,11 +307,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
         ),
         if (alternate)
           _row(
-            'Which doors',
+            'کدام دریچه‌ها؟',
             SegmentedButton<bool>(
               segments: const [
-                ButtonSegment(value: true, label: Text('Odd')),
-                ButtonSegment(value: false, label: Text('Even')),
+                ButtonSegment(value: true, label: Text('فرد')),
+                ButtonSegment(value: false, label: Text('زوج')),
               ],
               selected: {oddTubes},
               onSelectionChanged: (v) => setState(() => oddTubes = v.first),
@@ -276,7 +319,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
           ),
       ],
       _row(
-        'Direction',
+        'جهت',
         SegmentedButton<bool>(
           segments: const [
             ButtonSegment(value: true, label: Text('1 → 21')),
@@ -290,47 +333,56 @@ class _SurveyScreenState extends State<SurveyScreen> {
         ),
       ),
       _row(
-        'Start at door',
+        'شروع از Peep Hole',
         DropdownButton<int>(
           value: startDoor,
-          items: [for (var i = 1; i <= 21; i++) DropdownMenuItem(value: i, child: Text('$i'))],
+          items: [
+            for (var i = 1; i <= 21; i++)
+              DropdownMenuItem(value: i, child: Text('$i'))
+          ],
           onChanged: (v) => setState(() => startDoor = v ?? 1),
         ),
       ),
       if (!quick)
         _row(
-          'Tubes per door',
+          'تعداد Tube',
           DropdownButton<int>(
             value: tubes,
-            items: [for (var i = 1; i <= 8; i++) DropdownMenuItem(value: i, child: Text('$i'))],
+            items: [
+              for (var i = 1; i <= 5; i++)
+                DropdownMenuItem(value: i, child: Text('$i'))
+            ],
             onChanged: (v) => setState(() => tubes = v ?? 4),
           ),
         ),
       if (quick) ...[
         _row(
-          'Tube (from right)',
+          'شمارنده Tube (از راست)',
           DropdownButton<int>(
             value: quickTube,
-            items: [for (var i = 1; i <= 8; i++) DropdownMenuItem(value: i, child: Text('$i'))],
+            items: [
+              for (var i = 1; i <= 5; i++)
+                DropdownMenuItem(value: i, child: Text('$i'))
+            ],
             onChanged: (v) => setState(() => quickTube = v ?? 1),
           ),
         ),
         SwitchListTile(
-          title: const Text('Also measure the wall'),
+          title: const Text('دمای دیواره نیز اندازه‌گیری شود.'),
           value: quickWall,
           onChanged: (v) => setState(() => quickWall = v),
         ),
       ],
       SwitchListTile(
-        title: const Text('Wall reading last'),
-        subtitle: const Text('Off = wall first, then the tubes'),
+        title: const Text('ابتدا تیوب سپس دیواره'),
+        subtitle: const Text('خاموش = ابتدا دیواره سپس تیوب'),
         value: wallLast,
         onChanged: (v) => setState(() => wallLast = v),
       ),
       TextField(
         controller: _note,
         decoration: const InputDecoration(
-          labelText: 'Note (emissivity, settings, operator…)',
+          labelText: 'توضیحات (ضریب نشر، نام اپراتور، علت انجام اسکین و ...)',
           border: OutlineInputBorder(),
         ),
       ),
@@ -338,7 +390,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
       FilledButton.icon(
         onPressed: () => _start(s, quick),
         icon: const Icon(Icons.play_arrow),
-        label: const Text('Start survey'),
+        label: const Text('شروع بازرسی'),
       ),
     ];
   }
