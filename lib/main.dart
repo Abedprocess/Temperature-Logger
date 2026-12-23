@@ -63,9 +63,9 @@ class _HomePageState extends State<HomePage> {
         selectedIndex: _tab,
         onDestinationSelected: _goTo,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.thermostat), label: 'Survey'),
-          NavigationDestination(icon: Icon(Icons.table_chart), label: 'Data'),
-          NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
+          NavigationDestination(icon: Icon(Icons.thermostat), label: 'صفحه اصلی'),
+          NavigationDestination(icon: Icon(Icons.table_chart), label: 'داده‌ها'),
+          NavigationDestination(icon: Icon(Icons.settings), label: 'تنظیمات'),
         ],
       ),
     );

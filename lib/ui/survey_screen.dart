@@ -48,8 +48,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
             const SizedBox(height: 8),
             SegmentedButton<bool>(
               segments: const [
-                ButtonSegment(value: false, label: Text('Full survey'), icon: Icon(Icons.view_list)),
-                ButtonSegment(value: true, label: Text('Quick scan'), icon: Icon(Icons.bolt)),
+                ButtonSegment(value: false, label: Text('اسکین کامل'), icon: Icon(Icons.view_list)),
+                ButtonSegment(value: true, label: Text('اسکین سریع'), icon: Icon(Icons.bolt)),
               ],
               selected: {quick},
               onSelectionChanged: (v) => s.setQuick(v.first),
@@ -83,11 +83,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
         key: ValueKey('conn-${s.useSim}-${s.useClassic}-$connected'),
         initiallyExpanded: !connected,
         leading: Icon(connected ? Icons.bluetooth_connected : Icons.bluetooth_disabled),
-        title: Text(connected ? 'Device connected' : 'Device: ${state.name}'),
+        title: Text(connected ? 'دستگاه متصل است' : 'دستگاه: ${state.name}'),
         childrenPadding: const EdgeInsets.all(12),
         children: [
           SwitchListTile(
-            title: const Text('Simulator (no device)'),
+            title: const Text('شبیه‌ساز (بدون دستگاه)'),
             value: s.useSim,
             onChanged: s.setSim,
           ),
@@ -104,13 +104,13 @@ class _SurveyScreenState extends State<SurveyScreen> {
               Wrap(spacing: 8, children: [
                 FilledButton(
                   onPressed: state == ConnState.scanning ? null : s.source.startScan,
-                  child: const Text('Scan'),
+                  child: const Text('جست‌وجو'),
                 ),
-                OutlinedButton(onPressed: s.source.disconnect, child: const Text('Disconnect')),
+                OutlinedButton(onPressed: s.source.disconnect, child: const Text('قطع اتصال')),
                 if (_lastId(s) != null)
                   OutlinedButton(
                     onPressed: _reconnect(s),
-                    child: const Text('Reconnect last'),
+                    child: const Text('اتصال مجدد به آخرین دستگاه'),
                   ),
               ]),
               for (final d in s.source.devices.value)
@@ -136,14 +136,14 @@ class _SurveyScreenState extends State<SurveyScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(children: [
-            Text('${cur.title}  ·  ${cur.quick ? 'Quick scan' : 'Full survey'}'),
+            Text('${cur.title}  ·  ${cur.quick ? 'اسکین سریع' : 'اسکین کامل'}'),
             const SizedBox(height: 4),
-            Text('Door ${cur.curDoor} / ${cur.maxDoor}', style: theme.textTheme.headlineMedium),
+            Text('Peep Hole ${cur.curDoor} / ${cur.maxDoor}', style: theme.textTheme.headlineMedium),
             Text(
               cur.currentTube == 0 ? 'WALL' : 'TUBE ${cur.currentTube}',
               style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
             ),
-            if (cur.currentTube != 0) const Text('(counted from the right)'),
+            if (cur.currentTube != 0) const Text('(شماره‌گذاری Tube ها از راست به چپ است)'),
             const SizedBox(height: 8),
             Text(
               s.live == null ? '— °C' : '${s.live!.toStringAsFixed(1)} °C',
@@ -152,11 +152,15 @@ class _SurveyScreenState extends State<SurveyScreen> {
             const SizedBox(height: 8),
             LinearProgressIndicator(value: sv.progress),
             const SizedBox(height: 4),
-            Text('${sv.readings.length} readings'
-                '${last == null ? '' : '  ·  last: door ${last.door} ${slotName(last.tube)} = ${last.tempC.toStringAsFixed(1)} °C'}'),
-          ]),
-        ),
-      ),
+            Text('${sv.readings.length} دمای ثبت‌شده · ${sv.progress * 100.0}%',
+            ),
+
+            if (last != null)
+              Text('آخرین Peep Hole: ${last.door} ${slotName(last.tube)} = ${last.tempC.toStringAsFixed(1)} °C',
+              ),
+            ]),
+            ),
+            ),
       if (cur.quick)
         Row(children: [
           const Text('Quick scan tube (from right): '),
